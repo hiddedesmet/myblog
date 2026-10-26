@@ -7,7 +7,7 @@ author: hidde
 image: /images/githubaes.png
 categories: [AI, Development, DevOps]
 tags: [ai-coding-agents, github-copilot, agentic-engineering, governance, developer-experience]
-featured: true
+featured: false
 toc: true
 ---
 
