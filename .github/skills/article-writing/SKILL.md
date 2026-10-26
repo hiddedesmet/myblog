@@ -49,9 +49,11 @@ Delete and rewrite any of these:
 - hype phrases like "game-changer", "cutting-edge", or "revolutionary"
 - vague claims without evidence
 - biography or credibility claims not backed by provided context
+- formulaic contrasts such as "It is X, not Y" or "It's not X, it's Y" when they manufacture emphasis instead of clarifying a real distinction
 - repeated rhetorical templates, such as forced "not X but Y" contrasts, tidy lists of three, or a question immediately answered for effect
 
 These are warning signs, not banned structures. Keep a device when it is natural, accurate, and useful; remove it when it appears by habit.
+When a contrast is useful, state the distinction plainly and keep it only when it adds information or improves precision.
 
 ## Writing Process
 
@@ -86,5 +88,6 @@ Before delivering:
 - remove filler and corporate language
 - confirm the voice matches the supplied examples
 - read the opening and section starts together; vary them if they follow an obvious repeated formula
+- scan the argument for repeated "X, not Y" and "not X but Y" framing; rewrite formulaic instances while retaining contrasts that clarify factual distinctions
 - ensure every section adds new information
 - check formatting for the intended platform

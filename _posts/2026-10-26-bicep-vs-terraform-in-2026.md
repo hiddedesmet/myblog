@@ -51,7 +51,7 @@ terraform plan -out=tfplan
 
 The saved plan can later be passed to `terraform apply tfplan` after review. Treat it as sensitive: plans and state can contain secrets, and marking a value `sensitive` is not encryption. Restrict access to the backend and plan artifacts. ([Sensitive-data guidance](https://developer.hashicorp.com/terraform/language/manage-sensitive-data))
 
-Bicep deploys through Azure Resource Manager (ARM). It doesn't keep a Terraform-style state file mapping resource addresses to remote objects. A standard incremental deployment leaves resources omitted from the template alone. **Deleting a declaration is not a cleanup mechanism.**
+Bicep deploys through Azure Resource Manager (ARM). It doesn't keep a Terraform-style state file mapping resource addresses to remote objects. A standard incremental deployment leaves omitted resources in Azure, so removing a declaration alone leaves the resource behind.
 
 For a managed collection with explicit removal behavior, use **deployment stacks**. On an update, resources removed from the template can be detached or deleted according to the stack's configured behavior. A stack can also apply deny settings to help prevent unwanted changes. Microsoft recommends stacks rather than complete-mode deployments when you need template-driven deletion, and says complete mode will be gradually deprecated. ([Deployment modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes))
 
@@ -90,7 +90,7 @@ Use settings matching the intended stack update. A detach preview does not tell 
 
 Check `--retention-interval` against your CLI version. As of this writing, the [stack what-if guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-what-if) says the value must be between `PT1H` and `PT3H`, while the [`az stack-whatif` CLI reference](https://learn.microsoft.com/en-us/cli/azure/stack-whatif/group) says between one and 30 days and uses `P5D` in its examples. Run `az stack-whatif group create --help` and use what your installed version accepts.
 
-Unlike standard deployment what-if, stack what-if creates a result resource that can be retrieved during its retention interval. **That stored result is not an executable Terraform-style saved plan.** The subsequent stack deployment is a separate operation. Stack what-if also filters common noise, but only for stacks created or updated on or after August 13, 2026; older stacks need one deployment to establish a baseline. ([Stack what-if reference](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-what-if))
+Stack what-if creates a result resource that can be retrieved during its retention interval. The result is for inspection; a later stack deployment sends a separate request to ARM. Terraform, by comparison, can apply a saved plan directly. Stack what-if also filters common noise, but only for stacks created or updated on or after August 13, 2026; older stacks need one deployment to establish a baseline. ([Stack what-if reference](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-what-if))
 
 There is a documentation mismatch as of this article's date: the older [known-issues page](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-known-issues) still says stack what-if is unavailable, while the newer dedicated page documents it. Confirm your client exposes the documented command before depending on it in CI.
 
@@ -98,7 +98,7 @@ ARM what-if can also leave resources unevaluated when expressions cannot be reso
 
 ## Azure API coverage: Bicep, AzureRM, and AzAPI
 
-Here is the same storage account three ways. They're alternatives, not one configuration, and they assume variables, authentication, and the resource group already exist. Bicep and AzAPI use the same API version.
+Here are three separate configurations for the same storage account. They assume variables, authentication, and the resource group already exist. Bicep and AzAPI use the same API version.
 
 ### Bicep: the ARM resource shape
 
@@ -231,7 +231,7 @@ module "storage" {
 }
 ```
 
-The calls look similar, but the modules aren't interchangeable. Before you adopt one, check these points:
+The calls look similar, yet the modules differ in defaults and implementation. Before you adopt one, check these points:
 
 - **The defaults are opinionated, and they differ between languages.** Leave the SKU out and you get `Standard_GRS` from the Bicep module but `Standard_ZRS` from the Terraform one. The Terraform module also turns off shared-key access and public network access by default and applies a deny-by-default network rule. The Bicep module enables infrastructure encryption and blob soft delete by default. These are good security choices, but they won't match a hand-written resource or an existing account. Read the module's inputs before pointing it at a brownfield resource, for the same reason the incremental-mode warning below matters.
 - **The Terraform module is built on AzAPI.** Despite the `azurerm` in its name, version 0.10.0 manages the account through AzAPI and requires Terraform 1.10 or later with AzAPI `~> 2.11`. That's fine, but your provider constraints have to allow it.
@@ -263,9 +263,9 @@ resource storage 'Microsoft.Storage/storageAccounts@2025-06-01' existing = {
 output blobEndpoint string = storage.properties.primaryEndpoints.blob
 ```
 
-That reference isn't an adoption step. To apply configuration changes, use a normal resource declaration with an accurate desired configuration. ([Existing-resource reference](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource))
+This `existing` declaration only reads the account. To apply configuration changes, use a normal resource declaration with an accurate desired configuration. ([Existing-resource reference](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource))
 
-**Incremental does not mean "patch only the properties I wrote."** Microsoft warns that, when a resource is redeployed in incremental mode, omitted properties can reset to defaults. Capture all required non-default settings, including relevant child-resource relationships, before applying a template to an existing resource. ([Incremental deployment guidance](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes))
+Incremental mode can reset omitted properties to defaults when a resource is redeployed. Capture all required non-default settings, including relevant child-resource relationships, before applying a template to an existing resource. ([Incremental deployment guidance](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes))
 
 For either tool, start with a small, non-critical resource group. Confirm the first preview is understandable and does not propose surprising changes. Don't use a production apply as your import test.
 
@@ -273,9 +273,9 @@ For either tool, start with a small, non-critical resource group. Confirm the fi
 
 The original comparison listed current Terraform as MPL 2.0. Terraform v1.6.0 and later use the **Business Source License 1.1** with an Additional Use Grant. It permits production use but excludes offering the software to third parties on a hosted or embedded basis as a competing product. The license defines a competitive offering as a paid product, including paid support, whose capabilities significantly overlap with IBM's paid Terraform versions. Internal hosting is permitted. Each version changes to MPL 2.0 four years after publication. Read the [current license](https://github.com/hashicorp/terraform/blob/main/LICENSE) for the terms that apply to your use case.
 
-IBM completed its acquisition of HashiCorp in February 2025. That is relevant ownership context, but it does not by itself decide which tool fits a team. Check the license, product requirements, and operating model you actually expect. ([IBM announcement](https://newsroom.ibm.com/2025-02-27-ibm-completes-acquisition-of-hashicorp,-creates-comprehensive,-end-to-end-hybrid-cloud-platform))
+IBM completed its acquisition of HashiCorp in February 2025. When assessing Terraform, consider the license, product requirements, and operating model your team expects. ([IBM announcement](https://newsroom.ibm.com/2025-02-27-ibm-completes-acquisition-of-hashicorp,-creates-comprehensive,-end-to-end-hybrid-cloud-platform))
 
-OpenTofu is a separate project under the Linux Foundation and uses the **MPL 2.0**. It began as a Terraform fork, but shouldn't be described as technically identical now: OpenTofu has added features independently, including [state and plan encryption](https://opentofu.org/docs/language/state/encryption/). That adds encryption within the tool, distinct from encryption supplied by a Terraform backend. It also creates key-management and recovery responsibilities. If license terms or project governance matter, evaluate OpenTofu alongside Terraform and test your actual providers, modules, state migration, and CI workflows.
+OpenTofu is a separate project under the Linux Foundation and uses the **MPL 2.0**. It began as a Terraform fork and has since added features independently, including [state and plan encryption](https://opentofu.org/docs/language/state/encryption/). This encrypts data within the tool, alongside any encryption supplied by the backend, and brings key-management and recovery responsibilities. If license terms or project governance matter, evaluate OpenTofu alongside Terraform and test your actual providers, modules, state migration, and CI workflows.
 
 ## So, which one should you choose?
 
@@ -310,4 +310,4 @@ Clean up deliberately afterward: an account retained by an incremental deploymen
 
 Then widen the pilot to a network, identity, application resource, and any relevant non-Azure provider. Check credentials, approvals, shared-module upgrades, recovery, and total operating effort. Don't treat a no-change preview on one storage account as proof that a whole estate is ready.
 
-**My recommendation:** keep a working infrastructure standard unless there is a specific reason to change it. My own preference is still Terraform, but that's a preference, not a verdict. For a new Azure-only team, Bicep is a reasonable starting point, and deployment stacks are worth piloting if you need template-driven cleanup; for a team already operating Terraform successfully, being Azure-only is not a reason to migrate. Whichever you pick, know which row of that first table you're in before someone opens the Friday-afternoon PR.
+**My recommendation:** keep a working infrastructure standard unless there is a specific reason to change it. I still prefer Terraform, though your constraints may point elsewhere. For a new Azure-only team, Bicep is a reasonable starting point, and deployment stacks are worth piloting when template-driven cleanup matters. If Terraform already serves your team well, keep it even for an Azure-only estate. Whichever you pick, know which row of that first table you're in before someone opens the Friday-afternoon PR.
