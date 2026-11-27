@@ -7,7 +7,7 @@ tags: [infrastructure, azure, terraform, bicep, opentofu, iac, devops]
 author: hidde
 description: "Bicep or Terraform for Azure? Compare ARM deployments, state, AzureRM and AzAPI, modules, licensing, and the workflow your team will operate."
 image: /images/bicep-vs-terraform-update.png
-featured: true
+featured: false
 toc: true
 ---
 
