@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="416" viewBox="0 0 640 416" role="img" aria-labelledby="title description">
+  <title id="title">How an error report can steer a coding agent</title>
+  <desc id="description">An approved Sentry MCP server returns an untrusted error report. If the coding agent treats report text as an instruction, it may call a tool.</desc>
+  <rect width="640" height="416" rx="24" fill="#0b1830"/>
+  <g stroke="#456682" stroke-width="2" fill="#142945">
+    <rect x="144" y="24" width="352" height="58" rx="12"/>
+    <rect x="144" y="110" width="352" height="58" rx="12"/>
+    <rect x="144" y="248" width="352" height="58" rx="12"/>
+    <rect x="144" y="334" width="352" height="58" rx="12"/>
+  </g>
+  <path d="M24 208H616" fill="none" stroke="#f9bb70" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="152" y="190" width="336" height="36" rx="18" fill="#352b37"/>
+  <g fill="none" stroke="#7ee8e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 89v14m-5-5 5 5 5-5"/>
+    <path d="M320 175v11m-5-5 5 5 5-5"/>
+    <path d="M320 230v11m-5-5 5 5 5-5"/>
+    <path d="M320 313v14m-5-5 5 5 5-5"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="27" font-weight="600" text-anchor="middle" fill="#f3f8ff">
+    <text x="320" y="63">Error report</text>
+    <text x="320" y="149">Approved MCP server</text>
+    <text x="320" y="218" font-size="24" fill="#ffd29b">Report text stays untrusted</text>
+    <text x="320" y="287">Coding agent</text>
+    <text x="320" y="373">Possible tool action</text>
+  </g>
+</svg>

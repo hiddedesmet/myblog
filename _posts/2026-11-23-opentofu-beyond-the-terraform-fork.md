@@ -7,7 +7,7 @@ author: hidde
 image: '/images/opentofu-beyond-the-terraform-fork.jpg'
 categories: [Infrastructure, DevOps]
 tags: [opentofu, terraform, azure, iac, devops]
-featured: true
+featured: false
 toc: true
 ---
 
