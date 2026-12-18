@@ -9,7 +9,6 @@ description: "My Playwright MCP setup ran an unpinned package. Here's what I'd c
 image: /images/agent-security-threat-model.png
 featured: true
 toc: true
-published: false
 ---
 
 Playwright was the MCP server I trusted most. When I checked my setup in December, the repo's VS Code config and my Copilot CLI config both had the same line:
