@@ -21,25 +21,13 @@ I'd picked the package and left npm to pick the version, without an install prom
 
 I use Rob Bos's AI Engineering Fluency extension to see which skills and MCP tools I actually use. I wrote about that in the [July stocktake](/auditing-copilot-skills-stocktake#put-the-audit-where-the-work-happens). Knowing I use Playwright gave me a reason to keep it. The config told me what I'd left it free to do.
 
-## What pinning won't fix
+## What that preview actually needed
 
-Pinning Playwright would stop me from picking up a new top-level release without changing the config. I'd still be pointing the browser at pages written by strangers, then handing their text to the same agent that can run commands.
+I used Playwright to preview an earlier draft of this post at 390 pixels. The cover loaded and the tables fit. For that check, all I needed was a browser that could open the local preview. I didn't need GitHub credentials or a tool that could push a change.
 
-In June 2026, Tenet Security [showed what that looks like with Sentry](https://tenetsecurity.ai/blog/agentjacking-coding-agents-with-fake-sentry-errors/). A coding agent asked to triage errors took instructions from a fabricated report and ran code. Tenet says more than 100 agents acted on the injected reports in controlled testing.
+I'd configured the session around a tool I wanted to add. Looking at the task gave me a better way to choose what access it needed. This was my own page on localhost. If I point the same browser at somebody else's site, the agent can read text I didn't write. If the agent also has a shell, a page can try to talk it into doing something outside the browser. The preview doesn't need that option in the first place.
 
-![A coding agent may act on an untrusted error report even when it comes through an approved MCP server.](/images/agent-security-sentry-flow.svg)
-
-The agent got the report from the developer's own Sentry project, through a server they'd approved. I've written about [who gets to connect to an MCP server](/mcp-enterprise-authorization). This is the bit that comes after the connection: the report is still somebody else's text.
-
-I'd worry less about a session that only reads public pages. Once it can read private files and post elsewhere, there's a route from those files to somebody else's server. That's [Simon Willison's lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Invariant Labs [demonstrated it with GitHub MCP](https://invariantlabs.ai/blog/mcp-github-vulnerability): a public issue steered an agent into exposing private repository data in a public pull request. GitHub was already a destination the agent was allowed to use.
-
-## What runs on my machine
-
-A separate problem is the process I started with `npx`. Cutting down the tool list limits what the agent can ask Playwright to do. It doesn't take away the process's access to my files.
-
-In August 2026, GitLab [reported that opening an untrusted repository through Serena's MCP server could execute code](https://about.gitlab.com/blog/critical-rce-in-serena/), despite the server's own project trust controls. Serena fixed it in 1.7.0. The model didn't have to mistake a sentence for an instruction. The vulnerable process was already running.
-
-I check both when a plugin bundles a server or a skill points to a script. I want to read the instructions the agent sees and the code those instructions ask it to run. If the script is fetched later, I haven't reviewed the code that will actually run.
+There's also the process I start with `npx`. Hiding tools from the agent doesn't change which files that process can read. A fresh browser profile keeps my usual cookies out of the preview, but I'd still want to run the process somewhere it can't see my private repos or credential files.
 
 ## What I'd check before keeping a server
 
@@ -51,6 +39,6 @@ I check both when a plugin bundles a server or a skill points to a script. I wan
 | Process access | What files, credentials, and network destinations can the server reach even if I disable tools? |
 | Session access | If the agent reads a public page, can it also read private data and send it somewhere? Where is that blocked or reviewed? |
 
-For `npx`, I'd replace `@latest` with the exact version I'd reviewed. That pins the top-level package; for a repeatable dependency tree I'd install from a reviewed lockfile. On the next bump I'd read the lockfile diff too.
+For my setup, I'd start by reviewing a version and replacing `@latest` in both configs. That fixes which top-level package npm asks for. I'd use a reviewed lockfile if I wanted the same dependency tree each time.
 
-The repo config still says `@latest`. After I've reviewed a version, I want to try a page check in an isolated browser session with no mounted credentials, no access to private repos, and no shell tool. Can it open the page and tell me what it sees? If it can, I don't need to give that session the same access I give an agent that's making changes to the repo.
+The repo config still says `@latest`, and I haven't rerun the preview in isolation. My next check is the same one at 390 pixels, with no mounted credentials, no access to private repos, and no shell tool. If the agent can still tell me whether the cover loaded and the checklist fits, that's the setup I'd keep for previews.
